@@ -37,3 +37,9 @@ if [[ -f ~/.config/GXDE/gxde-x11vnc ]]; then
 		fi
 	fi
 fi
+
+# udiskie：由当前登录用户通过 UDisks2 自动挂载可移动设备。
+# 不再使用 udevil/devmon，避免设备被固定的 devmon 用户挂载到 /media/devmon。
+if [ -x /usr/bin/udiskie ] && ! pgrep -u "$(id -u)" -f '[/]usr/bin/udiskie' >/dev/null 2>&1; then
+    nohup /usr/bin/udiskie --automount --no-notify --no-tray >/dev/null 2>&1 &
+fi

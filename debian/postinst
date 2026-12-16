@@ -13,6 +13,14 @@ case "${1}" in
 		# nmbd 服务还是会有问题
 		 systemctl disable nmbd.service | true
 
+		# 旧配置可能把 udevil 的 devmon 以固定 devmon 用户运行，挂载点
+		# /media/devmon 对其他登录用户不可访问。现在改由登录会话里的
+		# udiskie 通过 UDisks2 接管自动挂载，这里停用旧实例。
+		# 同时清理可能残留的 enable 链接，兼容 systemd 未运行的环境。
+		systemctl disable --now devmon@devmon.service >/dev/null 2>&1 || true
+		rm -f /etc/systemd/system/default.target.wants/devmon@devmon.service \
+			/etc/systemd/system/multi-user.target.wants/devmon@devmon.service
+
 		if [[ -e /usr/lib/deepin/desktop-version ]]; then
 	    	update-alternatives --install /etc/deepin-version \
 		    	deepin-version /usr/lib/deepin/desktop-version 50

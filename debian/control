@@ -27,6 +27,7 @@ Recommends:
  gxde-source,
  systemd-zram-generator,
  tela-grub2-themes,
+ udiskie,
 Depends: 
  ${misc:Depends}, 
  deepin-keyring, 

@@ -1,3 +1,12 @@
+gxde-desktop-base (2026.12.16) UNRELEASED; urgency=medium
+
+  * 用 udiskie 替代 udevil/devmon 负责可移动设备的自动挂载：登录会话中启动
+    用户级 udiskie，并在包配置时停用旧的 devmon@devmon.service、清理残留
+    的启用链接；不再需要以固定 devmon 用户运行 udevil。未安装 udiskie 时
+    跳过，不影响文件管理器通过 UDisks2/GVFS 按需挂载
+
+ -- shenmo <shenmo@spark-app.store>  Wed, 16 Dec 2026 23:55:00 +0800
+
 gxde-desktop-base (2026.11.03) UNRELEASED; urgency=medium
 
   * 25.5B Patch

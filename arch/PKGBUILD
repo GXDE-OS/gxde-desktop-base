@@ -1,13 +1,14 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=gxde-desktop-base
-pkgver=2026.11.13
+pkgver=2026.12.16
 pkgrel=1
 pkgdesc='Base component for GXDE (desktop identity, distribution info and defaults)'
 arch=('any')
 url="https://github.com/GXDE-OS/gxde-desktop-base"
 license=('GPL-3.0-or-later')
 depends=('bash')
-optdepends=('zram-generator: use the shipped zram configuration')
+optdepends=('zram-generator: use the shipped zram configuration'
+            'udiskie: automatically mount removable media')
 # Makefile 使用 Perl 版 rename ・ The Makefile uses the Perl rename.
 makedepends=('git' 'perl-rename')
 provides=('deepin-desktop-base' "gxde-desktop-base-git=$pkgver")
