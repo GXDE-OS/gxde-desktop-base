@@ -1,6 +1,6 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=gxde-desktop-base
-pkgver=2026.12.16
+pkgver=2026.12.17
 pkgrel=1
 pkgdesc='Base component for GXDE (desktop identity, distribution info and defaults)'
 arch=('any')
