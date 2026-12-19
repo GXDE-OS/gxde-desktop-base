@@ -20,7 +20,24 @@ isChroot=$(dbus-send --session --print-reply \
 
 # 加载 VNC（如果开启的话）
 if [[ -f ~/.config/GXDE/gxde-x11vnc ]]; then
-	if [[ -f ~/.vnc/passwd ]]; then
+	if [[ "${XDG_SESSION_TYPE:-}" == "wayland" || -n "${WAYLAND_DISPLAY:-}" ]] && command -v wayvnc >/dev/null 2>&1; then
+		wayvncConfig="$HOME/.config/GXDE/wayvnc/config"
+		vncPasswordFile="$HOME/.config/GXDE/vnc-password"
+		# 用当前保存的密码重建配置，同时迁移旧版 RSA-AES 配置
+		if [[ -s "$vncPasswordFile" ]]; then
+			vncPassword=$(cat "$vncPasswordFile")
+			vncUser=$(id -un)
+			mkdir -p "$(dirname "$wayvncConfig")"
+			(umask 077 && printf 'address=0.0.0.0\nport=5900\nenable_auth=true\nrelax_encryption=true\nusername=%s\npassword=%s\n' "$vncUser" "$vncPassword" > "$wayvncConfig")
+			rm -f "$HOME/.config/GXDE/wayvnc/rsa_key.pem"
+		fi
+		if [[ -f "$wayvncConfig" ]]; then
+			nohup /usr/bin/wayvnc -C "$wayvncConfig" >/dev/null 2>&1 &
+		else
+			# wayvnc 默认只监听 127.0.0.1，这里允许远程 VNC 客户端连接
+			nohup /usr/bin/wayvnc 0.0.0.0 5900 >/dev/null 2>&1 &
+		fi
+	elif [[ -f ~/.vnc/passwd ]]; then
 		if [[ $isChroot == "true" ]]; then
 			# 小小电脑/chroot下因为环境特殊，不支持 XShm 模块，
 			# 所以需要加上 -noshm 参数禁用该模块启动x11vnc

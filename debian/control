@@ -28,6 +28,7 @@ Recommends:
  systemd-zram-generator,
  tela-grub2-themes,
  udiskie,
+ wayvnc,
 Depends: 
  ${misc:Depends}, 
  deepin-keyring, 
