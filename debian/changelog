@@ -1,11 +1,15 @@
-gxde-desktop-base (2026.12.17) UNRELEASED; urgency=medium
+gxde-desktop-base (2026.12.19) UNRELEASED; urgency=medium
 
+  [ shenmo ]
   * 用 udiskie 替代 udevil/devmon 负责可移动设备的自动挂载：登录会话中启动
     用户级 udiskie，并在包配置时停用旧的 devmon@devmon.service、清理残留
     的启用链接；不再需要以固定 devmon 用户运行 udevil。未安装 udiskie 时
     跳过，不影响文件管理器通过 UDisks2/GVFS 按需挂载
 
- -- shenmo <shenmo@spark-app.store>  Thu, 17 Dec 2026 00:05:00 +0800
+  [ gfdgd_xi ]
+  * feat(vnc): start wayvnc on Wayland sessions
+
+ -- gfdgd_xi <3025613752@qq.com>  Sat, 19 Dec 2026 15:54:29 +0800
 
 gxde-desktop-base (2026.11.03) UNRELEASED; urgency=medium
 
