@@ -1,3 +1,15 @@
+gxde-desktop-base (2026.12.27) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 新增 gxde-zram.service：在未安装 systemd-zram-generator 的系统中使用
+    util-linux 的 zramctl/mkswap/swapon 建立 zram swap；内核不支持 zram 时
+    静默跳过，不再等待 dev-zram0.device 超时
+  * 不再推荐 systemd-zram-generator；已有系统保留旧包时，新服务检测到旧
+    generator 会直接跳过，继续由旧 generator 负责；旧配置先保留兼容
+  * 默认 zram 大小为 min(ram/4, 4096) MiB，算法 lz4，swap 优先级 100
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 27 Dec 2026 20:51:55 +0800
+
 gxde-desktop-base (2026.12.20) UNRELEASED; urgency=medium
 
   [ shenmo ]
