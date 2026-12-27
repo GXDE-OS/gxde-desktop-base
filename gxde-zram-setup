@@ -1,0 +1,83 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# GXDE zram swap setup. systemd-zram-generator takes precedence when installed.
+
+OLD_GENERATOR=/usr/lib/systemd/system-generators/zram-generator
+STATE=/run/gxde-zram.device
+
+have_old_generator() {
+    if command -v dpkg-query >/dev/null 2>&1 && \
+       dpkg-query -W -f='${db:Status-Status}' systemd-zram-generator 2>/dev/null | grep -qx installed; then
+        return 0
+    fi
+    [ -x "$OLD_GENERATOR" ]
+}
+
+start() {
+    if have_old_generator; then
+        exit 0
+    fi
+
+    if grep -q '^/dev/zram' /proc/swaps 2>/dev/null; then
+        exit 0
+    fi
+
+    if [ ! -e /sys/class/zram-control ]; then
+        command -v modprobe >/dev/null 2>&1 || exit 0
+        modprobe zram 2>/dev/null || exit 0
+        [ -e /sys/class/zram-control ] || exit 0
+    fi
+
+    command -v zramctl >/dev/null 2>&1 || exit 0
+    command -v mkswap >/dev/null 2>&1 || exit 0
+    command -v swapon >/dev/null 2>&1 || exit 0
+
+    mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null)
+    [ -n "$mem_kb" ] || exit 0
+    size_mib=$((mem_kb / 1024 / 4))
+    [ "$size_mib" -gt 4096 ] && size_mib=4096
+    [ "$size_mib" -lt 1 ] && exit 0
+
+    dev=
+    if dev=$(zramctl --find --size "${size_mib}M" --algorithm lz4 2>/dev/null) && [ -b "$dev" ]; then
+        :
+    elif dev=$(zramctl --find --size "${size_mib}M" --algorithm zstd 2>/dev/null) && [ -b "$dev" ]; then
+        :
+    elif dev=$(zramctl --find --size "${size_mib}M" 2>/dev/null) && [ -b "$dev" ]; then
+        :
+    else
+        exit 0
+    fi
+
+    if ! mkswap "$dev" >/dev/null 2>&1; then
+        zramctl --reset "$dev" >/dev/null 2>&1 || true
+        exit 1
+    fi
+    if ! swapon -p 100 "$dev"; then
+        zramctl --reset "$dev" >/dev/null 2>&1 || true
+        exit 1
+    fi
+
+    printf '%s\n' "$dev" > "$STATE"
+}
+
+stop() {
+    dev=
+    if [ -r "$STATE" ]; then
+        read -r dev < "$STATE" || true
+    fi
+    [ -n "$dev" ] || exit 0
+    if grep -qF -- "$dev" /proc/swaps 2>/dev/null; then
+        swapoff "$dev" >/dev/null 2>&1 || true
+    fi
+    if command -v zramctl >/dev/null 2>&1; then
+        zramctl --reset "$dev" >/dev/null 2>&1 || true
+    fi
+    rm -f "$STATE"
+}
+
+case "${1:-}" in
+    start) start ;;
+    stop) stop ;;
+    *) exit 1 ;;
+esac

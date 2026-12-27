@@ -1,0 +1,16 @@
+[Unit]
+Description=GXDE zram swap
+Documentation=man:zramctl(8)
+# If systemd-zram-generator is installed, it owns zram setup.
+ConditionPathExists=!/usr/lib/systemd/system-generators/zram-generator
+ConditionVirtualization=!container
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/gxde-zram-setup start
+ExecStop=/usr/libexec/gxde-zram-setup stop
+
+[Install]
+WantedBy=multi-user.target

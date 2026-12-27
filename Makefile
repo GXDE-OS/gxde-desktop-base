@@ -73,6 +73,8 @@ install:
 	cp -rv files/i18n_dependent.json $(DESTDIR)/usr/share/i18n
 	cp -rv files/language_info.json $(DESTDIR)/usr/share/i18n/
 	cp -rv zram-generator.conf $(DESTDIR)/etc/systemd/zram-generator.conf
+	install -Dm0644 gxde-zram.service $(DESTDIR)/usr/lib/systemd/system/gxde-zram.service
+	install -Dm0755 gxde-zram-setup $(DESTDIR)/usr/libexec/gxde-zram-setup
 	install -Dm644 files/20-keep-user-gui-env-gxde $(DESTDIR)/etc/sudoers.d/20-keep-user-gui-env-gxde
 	chmod 0440 $(DESTDIR)/etc/sudoers.d/20-keep-user-gui-env-gxde
 	if [ -f files/desktop-version ]; then cp -rv files/desktop-version $(DESTDIR)/usr/lib/deepin/ ; fi

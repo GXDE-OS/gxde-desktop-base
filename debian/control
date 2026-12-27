@@ -25,7 +25,6 @@ Conflicts:
  deepin-desktop-base (>> 2025.06.12),
 Recommends:
  gxde-source,
- systemd-zram-generator,
  tela-grub2-themes,
  udiskie,
  wayvnc,
@@ -38,5 +37,7 @@ Depends:
  fonts-symbola, 
  base-files (>= 12.4+deb12u10),
  systemd,
+ kmod,
+ util-linux,
 Description: The basic file of GXDE Desktop, 
  provides system attribute description for DDE components
